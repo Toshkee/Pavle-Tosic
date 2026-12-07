@@ -31,7 +31,7 @@
   },
   "devDependencies": {
     "@iconify-json/logos": "^1.2.20",
-    "@opennextjs/cloudflare": "^1.20.17",
+    "@opennextjs/cloudflare": "^1.20.20",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -42,12 +42,15 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5",
     "wait-on": "9.5.1",
-    "wrangler": "^4.164.0"
+    "wrangler": "^4.171.0"
   },
   "overrides": {
     "sharp": "^0.35.5",
     "@node-minify/core": {
       "glob": "^10.5.0"
+    },
+    "@node-minify/terser": {
+      "terser": "^5.51.3"
     }
   }
 }

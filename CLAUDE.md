@@ -44,7 +44,9 @@ peer range; 16.4.0 and below carry the 2026 RCE advisories). Its
 `@opennextjs/aws` pulls `@node-minify/core`, which pins `glob` 10.3.3 (high
 advisory on the glob CLI, which it never runs); the scoped override in
 `package.json` lifts it to 10.5.0, and can go once node-minify stops pinning
-it. Next
+it. The same goes for `@node-minify/terser` 10.5.0, which pins `terser` 5.46.0
+(moderate advisory, build-time minifier only): a second scoped override lifts
+it to 5.51.3+ until `@opennextjs/aws` moves to `@node-minify/terser` 11. Next
 16.3.8 changed the incremental-cache keys (`/route-cache/APP_PAGE/<hash>/$/…`);
 an older adapter still writes the old names, the Worker finds nothing, and
 every prerendered `/work/[slug]` 404s in production while `next start` is
