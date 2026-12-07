@@ -199,7 +199,14 @@ async function capture(slug, opts, script) {
   const events = [];
   const vt = () => (Date.now() / 1000 - start) / SLOW;
   const h = helpers(page, { mobile, viewport, events, vt });
-  await script(page, h);
+  try {
+    await script(page, h);
+  } catch (err) {
+    // Left open, the browser keeps screencasting and the process never
+    // exits: a take that failed on its first locator ran for 14 minutes.
+    await browser.close();
+    throw err;
+  }
   await sleep(150 * SLOW);
   const duration = vt();
   await cdp.send("Page.stopScreencast");
@@ -458,6 +465,35 @@ async function record(slug, opts, script) {
 /* ---- the demos ---- */
 
 const DEMOS = {
+  // Montenegrin only. The name typed in the hero plays in the opening
+  // titles (about 9.5 s of GSAP, the camera rests on the screen) and is
+  // already filled in when a package opens the order wizard. The wizard is
+  // left at its third question, the occasion: nothing is sent. The page has
+  // three name fields (hero, Deda Mraz, wizard), so the hero's is picked by
+  // its section; an adventure chip both picks the theme and plays the
+  // opening. Painted scenes: CRF 25 keeps it at 7.0 MB (8.8 at 23).
+  "vaky-kids": () =>
+    record("vaky-kids", { url: "https://vakykids.me/", settle: 3000, crf: 25, posterAt: 0.5 }, async (page, h) => {
+      const hero = page.locator('section[aria-labelledby="hero-title"]');
+      await h.wait(400);
+      await h.type(hero.getByPlaceholder("npr. Luka"), "Luka", 90);
+      await h.wait(400);
+      await h.click(hero.getByRole("group", { name: "Avantura" }).getByRole("button", { name: "Svemir" }), { zoom: false });
+      const screen = await h.target(hero.locator("[data-curtain='l']").locator(".."));
+      h.focus(screen.x, screen.y, 9600);
+      await h.moveTo(screen.x + 160, screen.y + 170, 900);
+      await h.wait(9200);
+      await h.scrollTo(page.locator("#paketi h2").first(), { at: 90 });
+      await h.wait(500);
+      await h.click(page.locator('#paketi a[href="#naruci"]').nth(1));
+      await h.wait(900);
+      await h.settle();
+      await h.click(page.locator("#naruci").getByRole("button", { name: "Dalje" }));
+      await h.wait(800);
+      await h.click(page.locator("#naruci").getByRole("button", { name: /^4 / }).first());
+      await h.wait(1300);
+    }),
+
   // English is ?lang=en. The hero's water ripples after the pointer, the
   // story pins while the bottles move, and the range fills from one bottle
   // into the next. Ends on the partners' line-up, before the trade table.

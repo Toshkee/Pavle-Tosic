@@ -328,12 +328,12 @@ export const PROJECTS: Project[] = [
     slug: "vaky-kids",
     title: "Vaky Kids",
     blurb:
-      "My studio's own product, next to Vaky.me: personalised cartoons in which a child is the hero, with their name in the opening titles and narration in Montenegrin. vakykids.me is a static Next.js page that plays a live version of those opening titles with the child's name, then takes the order in a seven-step wizard.",
+      "My studio's own product, next to Vaky.me: personalised cartoons in which a child is the hero, with their name in the opening titles and narration in Montenegrin. vakykids.me is a static Next.js page that plays a live version of those opening titles with the child's name, then takes the order in an eight-step wizard.",
     problem:
       "One page whose only job is to turn a parent who tapped through from Instagram, TikTok or a Facebook group into an order, on a phone, in the in-app browser.",
     highlights: [
       "Name first: the parent types the child's name and presses play, the curtains open and a live version of the films' opening titles, painted shots moved by GSAP, lands on that name; the same name follows them down the page",
-      "An order wizard with one question per screen, like an app (name, age, theme, package, extras, review, contact), ending in a form that posts to a Cloudflare Pages Function",
+      "An order wizard with one question per screen, like an app (name, age, occasion, theme, package, extras, review, contact), ending in a form that posts to a Cloudflare Pages Function",
       "The order is emailed through Resend and kept in no database; if sending fails the visitor is told and offered WhatsApp or email with the same text, so nothing they typed is lost",
       "3D toys in the site's sticker style, toon shading with a dark outline, built in three.js from simple shapes so there are no models to download; the balloons pop when clicked",
     ],
@@ -344,11 +344,11 @@ export const PROJECTS: Project[] = [
     ],
     kpis: [
       // STEPS in src/components/OrderWizard.tsx
-      { label: "order wizard", value: "7 steps, one question per screen" },
+      { label: "order wizard", value: "8 steps, one question per screen" },
       // ToyKind in src/components/toys/scene.ts
       { label: "3D toys", value: "8 kinds, no model files" },
       // git log --oneline | wc -l, first commit 20 Nov 2026
-      { label: "commits", value: "23 since 20 November 2026" },
+      { label: "commits", value: "27 since 20 November 2026" },
     ],
     role: "Solo build, own product",
     kind: "build",
@@ -358,7 +358,12 @@ export const PROJECTS: Project[] = [
     code: "https://github.com/Toshkee/VakyKids",
     note: "The site is in Montenegrin only, for parents in Montenegro.",
     shot: "/images/projects/vakykids.webp",
-    video: null,
+    video: {
+      src: "/video/projects/vaky-kids.mp4",
+      poster: "/images/projects/vaky-kids-demo.webp",
+      width: 1920,
+      height: 1200,
+    },
     domain: "vakykids.me",
     gallery: [
       { src: "/images/projects/vakykids.webp", label: "Name first" },
