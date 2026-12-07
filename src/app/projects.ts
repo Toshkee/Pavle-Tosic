@@ -1,4 +1,4 @@
-/* Project data (twelve projects, newest first) — the single source of truth for the chat's project cards,
+/* Project data (thirteen projects, newest first) — the single source of truth for the chat's project cards,
    the facts the chat model is given (api/chat/prompt.ts) AND the crawlable
    case-study routes under /work/[slug]. Plain data, no "use client": client
    components and server routes both import it.
@@ -44,6 +44,49 @@ export type Project = {
 };
 
 export const PROJECTS: Project[] = [
+  {
+    slug: "as-motors",
+    title: "AS Motors",
+    blurb:
+      "A showroom web app for AS Motors, a premium car dealer next to the Hilton Garden Inn in Tirana, built for the client: the whole stock in Albanian and English, featured cars, brands, search and filters, every car with its own page and a Share button, a call and WhatsApp always at hand, and an admin the dealer runs from a phone. Next.js on Cloudflare Workers, with the cars in D1 and the photos in R2.",
+    problem:
+      "A buyer of an expensive car wants to see what is in stock and get in touch straight away, and the dealer needs to keep that stock current from a phone, without a developer.",
+    highlights: [
+      "Next.js 16 on Cloudflare Workers through OpenNext: cars in D1 and photos in R2, read per request, so an edit in the admin shows on the next page load",
+      "Photos are resized on the phone before upload, to 1080, 828, 640 and 360 px WebP (JPEG where an older iPhone cannot make WebP), and a custom image loader picks the size: no paid image resizing",
+      "One-password admin: a signed HttpOnly cookie for 30 days with no session table, five wrong tries per five minutes per IP counted in D1, and every admin page and action behind requireAdmin()",
+      "A car opens as a sheet over the stock (an intercepting route) and has its own page; Share hands the phone's share menu its photos, its link, or a one-page A4 spec sheet made in the browser with pdf-lib",
+      "Albanian and English for the site and the admin, one choice per device; car values are stored in English and translated only for display",
+    ],
+    result: [
+      "Live at as-motors.co since December 2026, deployed by Cloudflare Workers Builds on every push to main; it opened with the 34 cars from the dealer's Instagram posts.",
+      "Each car is for sale, coming soon or sold, set in the admin; a sold car keeps its photos in colour and says Sold where the price goes.",
+      "Search engines get listing data: the showroom as an AutoDealer and each car as a Car and Product with an Offer, with canonical links and every car's photos in the sitemap.",
+    ],
+    kpis: [
+      // scripts/seed/cars.mts: the rows, taken from the @asmotors.co posts
+      { label: "cars at launch", value: "34, from its Instagram posts" },
+      // lib/photo-prep.ts: full (1080) plus 828, 640 and 360
+      { label: "sizes per photo", value: "4, made on the phone" },
+      // git log --oneline | wc -l, first commit 29 Nov 2026
+      { label: "commits", value: "29 since 29 November 2026" },
+    ],
+    role: "Solo build, client work",
+    kind: "client",
+    context: "Freelance, December 2026",
+    stack: ["Next.js 16", "TypeScript", "Tailwind CSS", "Cloudflare Workers", "D1", "R2"],
+    live: "https://as-motors.co/",
+    code: "https://github.com/Toshkee/asmotors",
+    shot: "/images/projects/asmotors.webp",
+    video: null,
+    domain: "as-motors.co",
+    gallery: [
+      { src: "/images/projects/asmotors.webp", label: "Featured cars and brands" },
+      { src: "/images/projects/asmotors-stock.webp", label: "The stock, with search and filters" },
+      { src: "/images/projects/asmotors-sheet.webp", label: "A car, opened over the stock" },
+      { src: "/images/projects/asmotors-car.webp", label: "A car's own page" },
+    ],
+  },
   {
     slug: "aqua-bianca",
     title: "Aqua Bianca",
