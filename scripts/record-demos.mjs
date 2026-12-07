@@ -21,6 +21,8 @@
      INSTALL=1 ...      copy clips and posters into public/, sizes into projects.ts
      RENDER_ONLY=1 ...  re-render the saved frames (another CRF or camera)
      NOZOOM=1, CRF=n, OUT=dir (default: the OS temp folder)
+     CHANNEL=chrome     film in the installed Google Chrome instead of
+                        Playwright's own Chromium download
 */
 
 import { createRequire } from "node:module";
@@ -156,7 +158,10 @@ async function capture(slug, opts, script) {
     dpr = mobile ? 3 : 2, settle = 2500, wait,
   } = opts;
   SLOW = opts.slow ?? 4;
-  const browser = await chromium.launch({ args: ["--disable-smooth-scrolling", "--hide-scrollbars"] });
+  const browser = await chromium.launch({
+    channel: process.env.CHANNEL,
+    args: ["--disable-smooth-scrolling", "--hide-scrollbars"],
+  });
   const ctx = await browser.newContext({
     viewport, deviceScaleFactor: dpr, isMobile: mobile, hasTouch: mobile,
     reducedMotion: "no-preference", colorScheme: "light", locale: "en-GB",
@@ -453,6 +458,38 @@ async function record(slug, opts, script) {
 /* ---- the demos ---- */
 
 const DEMOS = {
+  // The live showroom; nothing here writes: Share only opens its picker,
+  // and the language switch is a cookie on this browser.
+  "as-motors": () =>
+    record("as-motors", { url: "https://as-motors.co/", settle: 3000, posterAt: 0.5 }, async (page, h) => {
+      await h.moveTo(820, 330, 700);
+      await h.wait(1200);
+      // A brand tile filters the stock below it (?brand= in the URL).
+      await h.click(page.locator('a[href^="/?brand=Ferrari"]').first());
+      await h.wait(1600);
+      await h.settle();
+      // The car opens as a sheet over the stock.
+      await h.click(page.locator('#cars a[href^="/cars/"]').first());
+      await h.wait(1400);
+      const car = page.getByRole("dialog").first();
+      await h.click(car.getByRole("button", { name: "Next photo" }).first(), { zoom: false });
+      await h.wait(700);
+      await h.click(car.getByRole("button", { name: "Next photo" }).first(), { zoom: false });
+      await h.wait(900);
+      await h.click(car.getByRole("button", { name: "Share", exact: true }));
+      await h.wait(1500);
+      await page.keyboard.press("Escape");
+      await h.wait(500);
+      await page.keyboard.press("Escape");
+      await h.wait(900);
+      await h.settle();
+      // Back to the top, then the same page in Albanian.
+      await h.scroll(-(await page.evaluate(() => scrollY)));
+      await h.settle();
+      await h.click(page.getByRole("group", { name: "Gjuha / Language" }).getByRole("button", { name: /^al$/i }));
+      await h.wait(1800);
+    }),
+
   vaky: () =>
     record("vaky", { url: "https://vaky.me/en/", settle: 7000, posterAt: 0.5 }, async (page, h) => {
       await h.wait(400);

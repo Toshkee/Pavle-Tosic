@@ -78,7 +78,12 @@ export const PROJECTS: Project[] = [
     live: "https://as-motors.co/",
     code: "https://github.com/Toshkee/asmotors",
     shot: "/images/projects/asmotors.webp",
-    video: null,
+    video: {
+      src: "/video/projects/as-motors.mp4",
+      poster: "/images/projects/as-motors-demo.webp",
+      width: 1920,
+      height: 1200,
+    },
     domain: "as-motors.co",
     gallery: [
       { src: "/images/projects/asmotors.webp", label: "Featured cars and brands" },
