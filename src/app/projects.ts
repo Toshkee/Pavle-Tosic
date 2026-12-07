@@ -100,7 +100,7 @@ export const PROJECTS: Project[] = [
     problem:
       "The old site was a Squarespace template: no hierarchy, the About page one wall of text, products without detail, the videos a list of embeds, and nothing for the businesses that buy by the pallet: distributors, hotels and restaurants, offices with water coolers.",
     highlights: [
-      "No build step: one HTML page and seven vanilla ES modules, Three.js through an import map, and a deploy script that ships only the files the page uses",
+      "No build step: one HTML page and seven vanilla ES modules, with Three.js through an import map",
       "The hero plays the nature video as a live WebGL texture whose water ripples after the cursor; under reduced motion or blocked autoplay the aerial photo stays instead",
       "A showcase of all 13 formats, from the 0.25 l Junior to the 19 l cooler bottle, with a liquid fill between products and carbonation bubbles for the sparkling water",
       "A sticky scroll story, from source to bottle, told with the real bottles cut out of the client's product photography",
@@ -127,7 +127,12 @@ export const PROJECTS: Project[] = [
     code: "https://github.com/Toshkee/AquaBianca",
     note: "The trade table's logistics columns (units per pack, packs per pallet, EAN) and the contact form are waiting on details from the client.",
     shot: "/images/projects/aquabianca.webp",
-    video: null,
+    video: {
+      src: "/video/projects/aqua-bianca.mp4",
+      poster: "/images/projects/aqua-bianca-demo.webp",
+      width: 1920,
+      height: 1200,
+    },
     domain: "aquabianca.com",
     gallery: [
       { src: "/images/projects/aquabianca.webp", label: "Hero" },

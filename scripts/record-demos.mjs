@@ -458,6 +458,35 @@ async function record(slug, opts, script) {
 /* ---- the demos ---- */
 
 const DEMOS = {
+  // English is ?lang=en. The hero's water ripples after the pointer, the
+  // story pins while the bottles move, and the range fills from one bottle
+  // into the next. Ends on the partners' line-up, before the trade table.
+  "aqua-bianca": () =>
+    record("aqua-bianca", { url: "https://aquabianca.com/?lang=en", settle: 4000, crf: 25, posterAt: 0.5 }, async (page, h) => {
+      await h.moveTo(420, 520, 800);
+      await h.moveTo(1080, 400, 1100);
+      await h.wait(300);
+      // The story is pinned for its whole height; its first bottle rises
+      // in at about a tenth of the way, so the pass starts there.
+      const story = await page.locator("#prica").evaluate((el) => el.offsetHeight - innerHeight);
+      await h.scrollTo(page.locator("#prica"), { at: -Math.round(story * 0.1) });
+      await h.scroll(Math.round(story * 0.9), 3800);
+      await h.wait(500);
+      await h.scrollTo(page.locator("#asortiman"), { at: 0 });
+      const stage = await h.target(page.locator("#scStage"));
+      await h.moveTo(stage.x + 40, stage.y - 30, 700);
+      await h.click(page.locator("#scNext"));
+      await h.wait(1300);
+      await h.click(page.locator('.sc-tabs button[data-cat="kisjela"]'));
+      await h.wait(1500);
+      // The header's Partners link jumps past the rest of the page.
+      await h.click(page.locator('header a[href="#partneri"]'), { zoom: false });
+      await h.wait(300);
+      await h.moveTo(980, 470, 800);
+      await h.moveTo(1240, 560, 800);
+      await h.wait(700);
+    }),
+
   // The live showroom; nothing here writes: Share only opens its picker,
   // and the language switch is a cookie on this browser.
   "as-motors": () =>
