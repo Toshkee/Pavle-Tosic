@@ -88,7 +88,10 @@ for (const [path, html] of pages) {
     /<link[^>]+rel="canonical"[^>]+href="([^"]+)"/,
   )?.[1];
   if (!canonical) fail(`${path} has no canonical link`);
-  else if (!canonical.startsWith("https://pavletosic.com"))
+  else if (
+    !URL.canParse(canonical) ||
+    new URL(canonical).origin !== "https://pavletosic.com"
+  )
     fail(`${path} canonical points off-domain: ${canonical}`);
 
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
