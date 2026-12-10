@@ -79,8 +79,11 @@ export default function Privacy() {
             for a limited time to detect abuse.
             Please don&apos;t type anything personal or sensitive into the chat.
             To limit abuse, the server counts requests per IP address (per
-            network, for an IPv6 address) and in total for one minute; the
-            counts are not stored beyond that.
+            network, for an IPv6 address) and in total for one minute; those
+            counts are not stored beyond that. It also counts each
+            visitor&apos;s questions for the day, under a one-way hash of the
+            address rather than the address itself; that count is deleted when
+            the day ends.
           </p>
         </Section>
 

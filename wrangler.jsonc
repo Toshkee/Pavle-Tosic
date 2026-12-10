@@ -42,5 +42,15 @@
       "namespace_id": "1102",
       "simple": { "limit": 30, "period": 60 }
     }
-  ]
+  ],
+  // The chat's daily counter (ChatBudget in worker.ts): what the minute
+  // limits above cannot do, a ceiling per day, per visitor and for everyone,
+  // counted once for the whole world. Its class ships with this Worker, so
+  // `next dev` warns that the binding "will not work in local development":
+  // there the route lets every question through (see spend() in
+  // api/chat/route.ts); `npm run preview` runs it for real.
+  "durable_objects": {
+    "bindings": [{ "name": "CHAT_BUDGET", "class_name": "ChatBudget" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatBudget"] }]
 }

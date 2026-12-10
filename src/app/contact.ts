@@ -5,7 +5,7 @@
    out by hand: change them with it.
 
    Mail for pavletosic.com is Zoho Mail (EU): MX at mx.zoho.eu, SPF includes
-   zohomail.eu, DKIM under the `zmail` selector. DMARC is p=reject with strict
-   alignment, so a new sending service needs its SPF and DKIM on the domain
+   zohomail.eu, DKIM under the `zmail` selector. DMARC is p=reject (since
+   2026-12-10), so a new sending service needs its SPF and DKIM on the domain
    before its first message, or that message bounces. */
 export const EMAIL = "hello@pavletosic.com";

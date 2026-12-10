@@ -9,6 +9,8 @@ import {
   type ChatEvent,
   type Turn,
 } from "../../chat-protocol";
+import { EMAIL } from "../../contact";
+import type { Budget } from "../../../../worker";
 import { SYSTEM_PROMPT } from "./prompt";
 import { TOOLS, isNotAnAd, parseCard, toCard, toToolCall } from "./tools";
 
@@ -28,6 +30,10 @@ const MODEL = "claude-haiku-5-5";
 const MAX_BODY_CHARS = 96_000;
 // A job-ad PDF at its cap, as base64, on top of that.
 const MAX_PDF_CHARS = Math.ceil(LIMITS.pdfBytes / 3) * 4;
+// The most bytes a body within those two caps can be: a UTF-16 unit is at
+// most three bytes of UTF-8. A request that declares more is refused before
+// any of it is read into memory.
+const MAX_BODY_BYTES = 3 * MAX_BODY_CHARS + MAX_PDF_CHARS;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 // Room for adaptive thinking plus a short answer, or a fit card's eight
 // rows: weighing a long job ad, 2048 could run out before the tool call.
@@ -46,6 +52,12 @@ const RATE_LIMITED =
   "That's a lot of questions in a minute. Give me a moment, then ask again.";
 const UPSTREAM_BUSY =
   "I'm getting a lot of questions right now. Try again in a minute.";
+// The day's budget (ChatBudget in worker.ts) is spent: this visitor's, or
+// everyone's.
+const DAY_SPENT: Record<Exclude<Budget, "ok">, string> = {
+  visitor: `That's a lot of questions for one day. Ask again tomorrow, or email me at ${EMAIL}.`,
+  all: `I've answered all I can for today. Ask again tomorrow, or email me at ${EMAIL}.`,
+};
 // A safety classifier declined the request (stop_reason "refusal"). Haiku
 // has no server-side fallback model, so the visitor gets a nudge instead.
 const DECLINED =
@@ -80,6 +92,25 @@ function limiterKey(ip: string): string {
   }
   const prefix = groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, ""));
   return `${prefix.join(":")}::/64`;
+}
+
+/* Takes this question out of the day's budget, the visitor's and everyone's
+   (ChatBudget in worker.ts). If the counter cannot be reached the question
+   goes through, since the minute limits still hold: under `next dev` it does
+   not exist at all, and an outage of it should not close the chat. */
+async function spend(
+  env: CloudflareEnv,
+  visitor: string,
+  pdf: boolean,
+): Promise<Budget> {
+  if (process.env.NODE_ENV === "development") return "ok";
+  try {
+    const budget = env.CHAT_BUDGET.get(env.CHAT_BUDGET.idFromName("all"));
+    return await budget.spend(visitor, pdf);
+  } catch (error) {
+    console.error("[chat] daily budget unreachable", error);
+    return "ok";
+  }
 }
 
 function parseTurns(body: unknown): Turn[] | null {
@@ -264,13 +295,16 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const { env } = getCloudflareContext();
-  const ip = req.headers.get("cf-connecting-ip") ?? "local";
-  const own = await env.CHAT_LIMITER.limit({ key: limiterKey(ip) });
+  const visitor = limiterKey(req.headers.get("cf-connecting-ip") ?? "local");
+  const own = await env.CHAT_LIMITER.limit({ key: visitor });
   if (!own.success) return errorResponse(RATE_LIMITED, 429);
   // Every visitor together: what a script with many addresses runs into.
   const all = await env.CHAT_LIMITER_ALL.limit({ key: "all" });
   if (!all.success) return errorResponse(UPSTREAM_BUSY, 429);
 
+  if (Number(req.headers.get("content-length")) > MAX_BODY_BYTES) {
+    return errorResponse("too_large", 413);
+  }
   const raw = await req.text();
   if (raw.length > MAX_BODY_CHARS + MAX_PDF_CHARS) {
     return errorResponse("too_large", 413);
@@ -293,6 +327,10 @@ export async function POST(req: Request): Promise<Response> {
     console.error("[chat] ANTHROPIC_API_KEY is not set");
     return errorResponse(FAILED_MESSAGE, 500);
   }
+
+  // Only a question that is about to reach the model counts against the day.
+  const budget = await spend(env, visitor, Boolean(pdf));
+  if (budget !== "ok") return errorResponse(DAY_SPENT[budget], 429);
 
   // One retry at most: a visitor is watching the "Thinking" line.
   const client = new Anthropic({ apiKey, maxRetries: 1 });

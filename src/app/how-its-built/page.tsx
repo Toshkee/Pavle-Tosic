@@ -28,6 +28,9 @@ const CHAT_ARCH = `browser ── POST /api/chat
  └─ cloudflare worker (next 16, opennext)
      ├ rate limit: 10 a minute per IP
      │   30 a minute for everyone
+     ├ daily budget (durable object):
+     │   100 questions, 10 PDFs per IP
+     │   1,500 and 60 for everyone
      ├ system prompt built from
      │   content.ts + projects.ts
      │   prompt and tools cached
@@ -199,7 +202,8 @@ export default function HowItsBuilt() {
             items={[
               "An enforced Content Security Policy: scripts, images, media and connections from this origin only (plus Cloudflare's analytics beacon), no frames, no plugins, no inline event handlers.",
               "HSTS with preload, and same-origin opener and resource policies, on every page.",
-              "The chat endpoint takes same-origin JSON only, caps the size of every message and the length of the history, and limits each IP to ten questions a minute and all visitors together to thirty.",
+              "The chat endpoint takes same-origin JSON only, caps the size of every message and the length of the history, and limits each IP to ten questions a minute and all visitors together to thirty. A Durable Object keeps a daily budget on top, per visitor and for everyone, so a patient script cannot run up the bill.",
+              "A link in an answer is only a link when it points at this site or a place my facts name (a project, my GitHub or LinkedIn); anything else the model was talked into writing shows as plain text.",
             ]}
           />
         </Section>
