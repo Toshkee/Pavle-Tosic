@@ -1,4 +1,4 @@
-/* Project data (thirteen projects, newest first) — the single source of truth for the chat's project cards,
+/* Project data (fourteen projects, newest first) — the single source of truth for the chat's project cards,
    the facts the chat model is given (api/chat/prompt.ts) AND the crawlable
    case-study routes under /work/[slug]. Plain data, no "use client": client
    components and server routes both import it.
@@ -44,6 +44,50 @@ export type Project = {
 };
 
 export const PROJECTS: Project[] = [
+  {
+    slug: "apg-recruiting",
+    title: "APG Recruiting",
+    blurb:
+      "The website of APG Recruiting, a Nashville company that recruits CDL truck drivers for carriers across the US, built for the client from a designer's Figma: carriers who need drivers and drivers who need work each have a form from the first screen, the pay-per-driver model is set against retainer recruiters, and every page is in English and Spanish. Next.js on Cloudflare Workers.",
+    problem:
+      "Carriers with parked trucks and drivers looking for work land on the same page; each has to see at once that it is for them and get in touch in a couple of minutes, in English or in Spanish.",
+    highlights: [
+      "Two forms in one, carriers and drivers on tabs, on the first screen: a Server Action checks the fields, keeps what was typed when something is missing, drops bots through a hidden honeypot field and emails the lead through Resend",
+      "English at the plain addresses and Spanish under /es from one set of pages: a proxy serves the plain addresses as English, /en redirects so there is never a second copy, hreflang pairs each page with its twin, and nobody is sent to a language automatically",
+      "A Spanish lead is flagged in the email's subject, and the form's choices keep their English values, so the team reads every lead the same way",
+      "A dot map of the lower 48 states, made by a script, with routes drawn out of Nashville one after another as it scrolls in (after Aceternity's World Map on 21st.dev)",
+      "Moved from Vercel to Cloudflare Workers through OpenNext; the Worker's own entry answers a missing file with a 404 itself, because Next rendering an unknown address there hung and returned a 500",
+    ],
+    result: [
+      "Live at apgrecruiting.com since December 2026, on Cloudflare Workers, with www sent to the plain domain.",
+      "Every form carries a consent line for calls, texts and email (reply STOP to opt out), matching the privacy policy, in both languages.",
+      "Cards that slide in blinked twice on iPhones: Safari replayed the hover transition along with the scroll animation, so the two now sit on separate elements.",
+    ],
+    kpis: [
+      // src/app/sitemap.ts: five pages, each listed in both languages
+      { label: "pages", value: "5, each in English and Spanish" },
+      // fieldsByType in src/app/actions.ts
+      { label: "lead forms", value: "2, carriers and drivers" },
+      // git log --oneline | wc -l, first commit 9 Nov 2026
+      { label: "commits", value: "28 since 9 November 2026" },
+    ],
+    role: "Solo build, client work",
+    kind: "client",
+    context: "Freelance, November to December 2026",
+    stack: ["Next.js 16", "TypeScript", "Tailwind CSS", "Motion", "Resend", "Cloudflare Workers"],
+    live: "https://apgrecruiting.com/",
+    code: "https://github.com/Toshkee/APGSolutions",
+    note: "The photos and the hero footage are stock placeholders until the client sends their own, and the forms are not connected to the client's mailbox yet.",
+    shot: "/images/projects/apgrecruiting.webp",
+    video: null,
+    domain: "apgrecruiting.com",
+    gallery: [
+      { src: "/images/projects/apgrecruiting.webp", label: "Pay per driver, with the form on the first screen" },
+      { src: "/images/projects/apgrecruiting-map.webp", label: "Drivers in all 48 states, from Nashville" },
+      { src: "/images/projects/apgrecruiting-pricing.webp", label: "APG against retainer recruiters" },
+      { src: "/images/projects/apgrecruiting-es.webp", label: "The same site in Spanish" },
+    ],
+  },
   {
     slug: "as-motors",
     title: "AS Motors",
